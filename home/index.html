@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020d1a">
+    <title>Home</title>
+<!--    <link rel="stylesheet" href="../css/style.css">-->
+    <link rel="stylesheet" href="https://livefile.xesimg.com/programme/python_assets/a4398fdd798053fbd4258f93fb55d305.css">
+    <style>
+        /* ====================================================
+           Home 导航页 - 页面特有样式
+           ==================================================== */
+        .home-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1.2rem, 3vh, 2rem);
+            width: 100%;
+            max-width: min(900px, 92vw);
+            max-height: 100%;
+            padding: clamp(1rem, 3vh, 2rem) 0;
+            overflow-y: auto;
+        }
+
+        .home-label {
+            font-family: var(--font-body-cn);
+            font-size: clamp(0.8rem, 2.4vw, 0.95rem);
+            color: var(--text-muted);
+            letter-spacing: 6px;
+            text-align: center;
+        }
+
+        .home-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 6vw, 3rem);
+            color: var(--silver-light);
+            letter-spacing: 8px;
+            text-align: center;
+            text-shadow: 0 0 18px var(--silver-glow);
+        }
+
+        /* 导航网格：固定最大高度，超出可滚动，不挤压顶部 */
+        .home-nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: clamp(14px, 2.5vw, 22px);
+            width: 100%;
+            max-width: min(720px, 90vw);
+            max-height: 48vh;
+            margin-top: clamp(0.5rem, 2vh, 1rem);
+            padding-right: 8px;
+            overflow-y: auto;
+            align-content: start;
+        }
+
+        .home-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: clamp(56px, 9vh, 76px);
+            padding: clamp(12px, 2vh, 18px) clamp(20px, 4vw, 32px);
+            font-family: var(--font-body-cn);
+            font-size: clamp(0.95rem, 2.6vw, 1.15rem);
+            letter-spacing: 3px;
+            color: var(--silver-light);
+            text-decoration: none;
+            text-align: center;
+            background: linear-gradient(135deg,
+                rgba(90, 154, 106, 0.14) 0%,
+                rgba(192, 200, 216, 0.08) 50%,
+                rgba(10, 26, 44, 0.5) 100%);
+            border: 1px solid rgba(192, 200, 216, 0.25);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow:
+                0 0 22px rgba(192, 200, 216, 0.1),
+                inset 0 0 16px rgba(125, 255, 176, 0.04);
+            transition: all 0.35s ease;
+        }
+
+        .home-btn:hover,
+        .home-btn:active {
+            color: var(--pr-green-bright);
+            border-color: rgba(125, 255, 176, 0.45);
+            box-shadow:
+                0 0 32px rgba(125, 255, 176, 0.2),
+                inset 0 0 20px rgba(125, 255, 176, 0.08);
+            transform: translateY(-3px);
+        }
+
+        .home-hint {
+            font-family: var(--font-number);
+            font-size: clamp(0.7rem, 1.8vw, 0.8rem);
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        /* === Pad 2000×1200 横屏适配 === */
+        @media (min-width: 1600px) and (orientation: landscape) {
+            .home-container { max-width: 960px; }
+            .home-title { font-size: clamp(2.6rem, 4.5vw, 3.8rem); }
+            .home-nav {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+                max-width: 860px;
+                max-height: 46vh;
+                gap: clamp(18px, 2vw, 26px);
+            }
+            .home-btn {
+                min-height: clamp(68px, 10vh, 88px);
+                font-size: clamp(1.05rem, 2vw, 1.3rem);
+            }
+        }
+
+        /* === 竖屏 Pad 适配 === */
+        @media (min-width: 768px) and (orientation: portrait) {
+            .home-title { font-size: clamp(2.4rem, 7vw, 3.6rem); }
+            .home-nav {
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+                max-width: 640px;
+                max-height: 50vh;
+            }
+            .home-btn {
+                min-height: clamp(64px, 9vh, 84px);
+                font-size: clamp(1.05rem, 3vw, 1.25rem);
+            }
+        }
+
+        /* 手机单列 */
+        @media (max-width: 480px) {
+            .home-nav {
+                grid-template-columns: 1fr;
+                max-height: 52vh;
+            }
+        }
+
+        /* 减弱动画偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            .home-btn { transition: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 双 Canvas 分层（与主页面、days 页面一致） -->
+    <canvas id="canvas-bg" aria-hidden="true"></canvas>
+    <canvas id="canvas-fx" aria-hidden="true"></canvas>
+
+    <!-- 星空层 -->
+    <div class="stars-layer" aria-hidden="true">
+        <div class="stars-small"></div>
+        <div class="stars-medium"></div>
+        <div class="stars-large"></div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="phase active" role="region" aria-label="导航" style="justify-content: flex-start;">
+        <div class="home-container">
+            <!-- Pr 镨 元素卡片 -->
+            <div class="element-card" aria-label="元素 镨 praseodymium">
+                <div class="element-number">59</div>
+                <div class="element-symbol">Pr</div>
+                <div class="element-cn">镨</div>
+                <div class="element-en">praseodymium</div>
+                <div class="element-weight">140.91</div>
+                <div class="element-hint">从这里开始</div>
+            </div>
+
+            <p class="home-label">FOR YOU</p>
+            <h1 class="home-title">星途导航</h1>
+
+            <nav class="home-nav">
+                <a class="home-btn" href="../days/index.html" target="_blank">已度过天数</a>
+                <a class="home-btn" href="../history/index.html" target="_blank">我们的故事</a>
+                <!-- 预留更多选项卡位置，按需求复制添加即可 -->
+            </nav>
+
+            <p class="home-hint">点击按钮 前往下一页</p>
+        </div>
+    </div>
+
+    <!-- 脚本：与主页面完全一致的加载顺序 -->
+    <script src="https://livefile.xesimg.com/programme/python_assets/a31f0f8c87fd7bcf8e3adad184e85cf9.js"></script>
+    <!--    <script src="../js/stars.js"></script>-->
+    <script src="https://livefile.xesimg.com/programme/python_assets/887e46349e81cb7c73d03cca65c4d725.js"></script>
+    <!--    <script src="../js/particles.js"></script>-->
+    <script src="https://livefile.xesimg.com/programme/python_assets/77d5ca9db7e9820c07c0ea11592f7150.js"></script>
+    <!--    <script src="../js/canvas.js"></script>-->
+</body>
+</html>

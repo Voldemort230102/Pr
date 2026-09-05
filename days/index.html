@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#020d1a">
+    <title>Days</title>
+<!--    <link rel="stylesheet" href="../css/style.css">-->
+    <link rel="stylesheet" href="https://livefile.xesimg.com/programme/python_assets/a4398fdd798053fbd4258f93fb55d305.css">
+    <style>
+        /* ====================================================
+           已度过天数 - 页面特有样式
+           ==================================================== */
+        .days-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(1rem, 3vh, 1.8rem);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .days-label {
+            font-family: var(--font-body-cn);
+            font-size: clamp(0.9rem, 3vw, 1.15rem);
+            color: var(--text-secondary);
+            letter-spacing: 6px;
+            text-align: center;
+            margin-bottom: clamp(0.5rem, 1.5vw, 1rem);
+        }
+
+        .days-number {
+            font-family: var(--font-number);
+            font-size: clamp(5rem, 20vw, 12rem);
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--silver-light) 0%, var(--pr-green-bright) 50%, var(--pr-green) 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient-flow 5s ease infinite;
+            filter: drop-shadow(0 0 20px var(--pr-green-glow));
+        }
+
+        .days-unit {
+            font-family: var(--font-body-cn);
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            color: var(--silver);
+            letter-spacing: 4px;
+            margin-top: -0.5rem;
+        }
+
+        .days-date {
+            font-family: var(--font-number);
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            color: var(--text-muted);
+            letter-spacing: 4px;
+            margin-top: clamp(1rem, 3vh, 1.5rem);
+        }
+
+        /* === Pad 2000×1200 横屏适配 === */
+        @media (min-width: 1600px) and (orientation: landscape) {
+            .days-container {
+                max-width: 800px;
+            }
+
+            .element-card {
+                width: clamp(200px, 16vw, 280px);
+                margin-bottom: clamp(2rem, 4vw, 3rem);
+            }
+
+            .days-number {
+                font-size: clamp(7rem, 14vw, 14rem);
+            }
+
+            .days-label {
+                font-size: clamp(1.1rem, 2vw, 1.5rem);
+            }
+
+            .days-unit {
+                font-size: clamp(1.5rem, 3vw, 2.5rem);
+            }
+
+            .days-date {
+                font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+                margin-top: clamp(1.5rem, 4vh, 2.5rem);
+            }
+        }
+
+        /* === 竖屏 Pad 适配 === */
+        @media (min-width: 768px) and (orientation: portrait) {
+            .days-number {
+                font-size: clamp(7rem, 22vw, 14rem);
+            }
+
+            .days-label {
+                font-size: clamp(1.1rem, 3.2vw, 1.5rem);
+            }
+
+            .element-card {
+                width: clamp(180px, 38vw, 260px);
+                margin-bottom: clamp(2rem, 5vw, 3rem);
+            }
+        }
+
+        /* 减弱动画偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            .days-number {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 双 Canvas 分层（与主页面完全一致） -->
+    <canvas id="canvas-bg" aria-hidden="true"></canvas>
+    <canvas id="canvas-fx" aria-hidden="true"></canvas>
+
+    <!-- 星空层（由 stars.js 注入 box-shadow） -->
+    <div class="stars-layer" aria-hidden="true">
+        <div class="stars-small"></div>
+        <div class="stars-medium"></div>
+        <div class="stars-large"></div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="phase active" role="region" aria-label="已度过天数">
+        <div class="days-container">
+            <!-- Pr 镨 元素卡片 -->
+            <div class="element-card" aria-label="元素 镨 praseodymium">
+                <div class="element-number">59</div>
+                <div class="element-symbol">Pr</div>
+                <div class="element-cn">镨</div>
+                <div class="element-en">praseodymium</div>
+                <div class="element-weight">140.91</div>
+                <div class="element-hint">每一刻都在发光</div>
+            </div>
+
+            <p class="days-label">从那一天起 · 已度过</p>
+            <div id="days-number" class="days-number">0</div>
+            <p class="days-unit">天</p>
+            <p class="days-date">2026.05.26 — 至今</p>
+        </div>
+    </div>
+
+    <!-- 脚本：与主页面完全一致的加载顺序 -->
+    <script src="https://livefile.xesimg.com/programme/python_assets/a31f0f8c87fd7bcf8e3adad184e85cf9.js"></script>
+<!--    <script src="../js/stars.js"></script>-->
+    <script src="https://livefile.xesimg.com/programme/python_assets/887e46349e81cb7c73d03cca65c4d725.js"></script>
+<!--    <script src="../js/particles.js"></script>-->
+    <script src="https://livefile.xesimg.com/programme/python_assets/77d5ca9db7e9820c07c0ea11592f7150.js"></script>
+<!--    <script src="../js/canvas.js"></script>-->
+    <script>
+        (function () {
+            'use strict';
+
+            /* ===== 天数计算 ===== */
+            var START_DATE = new Date(2026, 4, 26, 0, 0, 0).getTime();
+
+            function updateDays() {
+                var now = Date.now();
+                var diff = now - START_DATE;
+                var days = Math.max(0, Math.floor(diff / 86400000));
+                document.getElementById('days-number').textContent = days;
+            }
+
+            function init() {
+                updateDays();
+                // 每分钟检查一次跨天
+                setInterval(updateDays, 60000);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
